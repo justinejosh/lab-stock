@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_request_list" model="ir.ui.view">
+        <field name="name">lab.supply.request.list</field>
+        <field name="model">lab.supply.request</field>
+        <field name="arch" type="xml">
+            <list string="Supply Requests" decoration-muted="state == 'cancelled'" duplicate="false">
+                <field name="priority" widget="priority" readonly="1"/>
+                <field name="name"/>
+                <field name="department_id"/>
+                <field name="requester_id" widget="many2one_avatar_user"/>
+                <field name="request_date" optional="hide"/>
+                <field name="required_date" decoration-danger="required_date &lt; today and state in ('submitted','approved')"/>
+                <field name="reviewer_id" optional="hide"/>
+                <field name="purchase_id" groups="lab_supply_management.group_procurement"/>
+                <field name="state" widget="badge" decoration-info="state == 'submitted'"
+                       decoration-success="state == 'approved'" decoration-danger="state == 'rejected'"
+                       decoration-primary="state == 'linked'"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_request_form" model="ir.ui.view">
+        <field name="name">lab.supply.request.form</field>
+        <field name="model">lab.supply.request</field>
+        <field name="arch" type="xml">
+            <form string="Supply Request" duplicate="false">
+                <header>
+                    <button name="action_submit" type="object" string="Submit for Approval" class="btn-primary"
+                            groups="lab_supply_management.group_staff" invisible="state != 'draft' or requester_id != uid"/>
+                    <button name="action_approve" type="object" string="Approve" class="btn-primary"
+                            groups="lab_supply_management.group_manager"
+                            invisible="state != 'submitted' or requester_id == uid or approver_id != uid"/>
+                    <button name="%(action_reject_wizard)d" type="action" string="Reject"
+                            groups="lab_supply_management.group_manager" context="{'default_request_id': id}"
+                            invisible="state != 'submitted' or requester_id == uid or approver_id != uid"/>
+                    <button name="%(action_rfq_wizard)d" type="action" string="Prepare RFQ" class="btn-primary"
+                            groups="lab_supply_management.group_procurement" context="{'default_request_id': id}"
+                            invisible="state != 'approved'"/>
+                    <button name="action_cancel" type="object" string="Cancel Request"
+                            groups="lab_supply_management.group_staff" confirm="Cancel this request permanently?"
+                            invisible="state not in ('draft','submitted') or requester_id != uid"/>
+                    <field name="state" widget="statusbar" statusbar_visible="draft,submitted,approved,linked"/>
+                </header>
+                <sheet>
+                    <field name="approver_id" invisible="1"/>
+                    <div class="oe_title">
+                        <h1><field name="name" placeholder="New request"/></h1>
+                    </div>
+                    <group>
+                        <group string="Request">
+                            <field name="requester_id" widget="many2one_avatar_user"/>
+                            <field name="department_id" options="{'no_create': True}" readonly="state != 'draft'"/>
+                            <field name="company_id" groups="base.group_multi_company"/>
+                            <field name="priority" widget="priority" readonly="state != 'draft'"/>
+                        </group>
+                        <group string="Schedule">
+                            <field name="request_date"/>
+                            <field name="required_date" readonly="state != 'draft'"/>
+                            <field name="approver_id" string="Assigned Manager" invisible="not department_id"/>
+                        </group>
+                    </group>
+                    <group string="Justification">
+                        <field name="justification" nolabel="1" colspan="2" placeholder="What will these supplies be used for?"
+                               readonly="state != 'draft'"/>
+                    </group>
+                    <field name="line_ids" readonly="state != 'draft'">
+                        <list editable="bottom">
+                            <field name="product_id" options="{'no_create': True}"/>
+                            <field name="quantity"/>
+                            <field name="uom_id"/>
+                        </list>
+                    </field>
+                    <group string="Review" invisible="not reviewer_id">
+                        <group>
+                            <field name="reviewer_id" widget="many2one_avatar_user"/>
+                            <field name="reviewed_at"/>
+                        </group>
+                        <group>
+                            <field name="rejection_reason" invisible="state != 'rejected'"/>
+                            <field name="purchase_id" invisible="state != 'linked'"
+                                   groups="lab_supply_management.group_procurement"/>
+                        </group>
+                    </group>
+                    <p class="text-muted" invisible="state != 'linked'">A purchase document is linked. Check Inventory for actual receipts and transfers.</p>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="view_request_search" model="ir.ui.view">
+        <field name="name">lab.supply.request.search</field>
+        <field name="model">lab.supply.request</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="name" string="Reference or supply"
+                       filter_domain="['|',('name','ilike',self),('line_ids.product_id.name','ilike',self)]"/>
+                <field name="department_id"/>
+                <field name="requester_id"/>
+                <filter name="mine" string="My Requests" domain="[('requester_id','=',uid)]"/>
+                <separator/>
+                <filter name="pending" string="Pending" domain="[('state','=','submitted')]"/>
+                <filter name="approved" string="Approved" domain="[('state','=','approved')]"/>
+                <filter name="rejected" string="Rejected" domain="[('state','=','rejected')]"/>
+                <filter name="linked" string="Purchase Linked" domain="[('state','=','linked')]"/>
+                <separator/>
+                <filter name="urgent" string="Urgent" domain="[('priority','=','1')]"/>
+                <filter name="dates" string="Required by" date="required_date"/>
+                <group>
+                    <filter name="by_state" string="Status" context="{'group_by':'state'}"/>
+                    <filter name="by_department" string="Department" context="{'group_by':'department_id'}"/>
+                    <filter name="by_requester" string="Requester" context="{'group_by':'requester_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="view_request_kanban" model="ir.ui.view">
+        <field name="name">lab.supply.request.kanban</field>
+        <field name="model">lab.supply.request</field>
+        <field name="arch" type="xml">
+            <kanban default_group_by="state" records_draggable="false" quick_create="false" group_create="false">
+                <templates>
+                    <t t-name="card">
+                        <div class="d-flex justify-content-between">
+                            <field name="name" class="fw-bold"/>
+                            <field name="priority" widget="priority" readonly="1"/>
+                        </div>
+                        <field name="department_id"/>
+                        <div class="text-muted">Required by <field name="required_date"/></div>
+                        <footer>
+                            <field name="requester_id" widget="many2one_avatar_user"/>
+                        </footer>
+                    </t>
+                </templates>
+            </kanban>
+        </field>
+    </record>
+    <record id="view_request_pivot" model="ir.ui.view">
+        <field name="name">lab.supply.request.pivot</field>
+        <field name="model">lab.supply.request</field>
+        <field name="arch" type="xml">
+            <pivot string="Request Volume" display_quantity="1">
+                <field name="department_id" type="row"/>
+                <field name="state" type="col"/>
+                <field name="line_revision" invisible="1"/>
+            </pivot>
+        </field>
+    </record>
+    <record id="action_requests" model="ir.actions.act_window">
+        <field name="name">Supply Requests</field>
+        <field name="res_model">lab.supply.request</field>
+        <field name="view_mode">list,kanban,form,pivot</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">No requests in this queue</p>
+            <p>Staff can create a request, specify supplies and send it to their department manager.</p>
+        </field>
+    </record>
+</odoo>

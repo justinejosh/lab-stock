@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_reject_wizard" model="ir.ui.view">
+        <field name="name">lab.reject.wizard.form</field>
+        <field name="model">lab.reject.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Reject Request">
+                <group>
+                    <field name="request_id"/>
+                    <field name="reason" placeholder="Explain what needs to change or why the request cannot proceed."/>
+                </group>
+                <footer>
+                    <button name="action_confirm" type="object" string="Reject Request" class="btn-primary"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_reject_wizard" model="ir.actions.act_window">
+        <field name="name">Reject Request</field>
+        <field name="res_model">lab.reject.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+    <record id="view_rfq_wizard" model="ir.ui.view">
+        <field name="name">lab.rfq.wizard.form</field>
+        <field name="model">lab.rfq.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Prepare RFQ">
+                <group>
+                    <field name="request_id"/>
+                    <field name="supplier_id" options="{'no_create': True}"/>
+                </group>
+                <p>Review vendor pricing and delivery dates on the draft RFQ before confirming it.</p>
+                <footer>
+                    <button name="action_confirm" type="object" string="Create RFQ" class="btn-primary"/>
+                    <button special="cancel" string="Discard" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_rfq_wizard" model="ir.actions.act_window">
+        <field name="name">Prepare RFQ</field>
+        <field name="res_model">lab.rfq.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

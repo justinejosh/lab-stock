@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="rule_department_company" model="ir.rule">
+        <field name="name">Departments in allowed companies</field>
+        <field name="model_id" ref="model_lab_department"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supply_request_company" model="ir.rule">
+        <field name="name">Requests in allowed companies</field>
+        <field name="model_id" ref="model_lab_supply_request"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supply_request_staff" model="ir.rule">
+        <field name="name">Requests in own records</field>
+        <field name="model_id" ref="model_lab_supply_request"/>
+        <field name="groups" eval="[Command.link(ref('group_staff'))]"/>
+        <field name="domain_force">[('requester_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_supply_request_manager" model="ir.rule">
+        <field name="name">Requests in assigned department reviews</field>
+        <field name="model_id" ref="model_lab_supply_request"/>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]"/>
+        <field name="domain_force">[('department_id.manager_id', '=', user.id), ('state', '!=', 'draft')]</field>
+    </record>
+    <record id="rule_supply_request_procurement" model="ir.rule">
+        <field name="name">Requests in purchasing queue</field>
+        <field name="model_id" ref="model_lab_supply_request"/>
+        <field name="groups" eval="[Command.link(ref('group_procurement'))]"/>
+        <field name="domain_force">[('state', 'in', ('approved', 'linked'))]</field>
+    </record>
+    <record id="rule_supply_request_admin" model="ir.rule">
+        <field name="name">Requests in administrative visibility</field>
+        <field name="model_id" ref="model_lab_supply_request"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+    <record id="rule_supply_request_line_company" model="ir.rule">
+        <field name="name">Request lines in allowed companies</field>
+        <field name="model_id" ref="model_lab_supply_request_line"/>
+        <field name="domain_force">[('company_id', 'in', company_ids)]</field>
+    </record>
+    <record id="rule_supply_request_line_staff" model="ir.rule">
+        <field name="name">Request lines in own records</field>
+        <field name="model_id" ref="model_lab_supply_request_line"/>
+        <field name="groups" eval="[Command.link(ref('group_staff'))]"/>
+        <field name="domain_force">[('request_id.requester_id', '=', user.id)]</field>
+    </record>
+    <record id="rule_supply_request_line_manager" model="ir.rule">
+        <field name="name">Request lines in assigned department reviews</field>
+        <field name="model_id" ref="model_lab_supply_request_line"/>
+        <field name="groups" eval="[Command.link(ref('group_manager'))]"/>
+        <field name="domain_force">[('request_id.department_id.manager_id', '=', user.id), ('request_id.state', '!=', 'draft')]</field>
+    </record>
+    <record id="rule_supply_request_line_procurement" model="ir.rule">
+        <field name="name">Request lines in purchasing queue</field>
+        <field name="model_id" ref="model_lab_supply_request_line"/>
+        <field name="groups" eval="[Command.link(ref('group_procurement'))]"/>
+        <field name="domain_force">[('request_id.state', 'in', ('approved', 'linked'))]</field>
+    </record>
+    <record id="rule_supply_request_line_admin" model="ir.rule">
+        <field name="name">Request lines in administrative visibility</field>
+        <field name="model_id" ref="model_lab_supply_request_line"/>
+        <field name="groups" eval="[Command.link(ref('base.group_system'))]"/>
+        <field name="domain_force">[(1, '=', 1)]</field>
+    </record>
+</odoo>

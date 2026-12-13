@@ -1,0 +1,23 @@
+{
+    "name": "Laboratory Supply Management",
+    "summary": "Review laboratory requests and prepare traceable vendor quotations",
+    "version": "19.0.1.0.0",
+    "category": "Supply Chain",
+    "license": "LGPL-3",
+    "author": "LabStock ERP contributors",
+    "depends": ["contacts", "purchase_stock"],
+    "data": [
+        "security/groups.xml",
+        "security/ir.model.access.csv",
+        "security/rules.xml",
+        "data/sequence.xml",
+        "views/wizards.xml",
+        "views/request.xml",
+        "views/department.xml",
+        "views/purchase.xml",
+        "views/menus.xml",
+    ],
+    "demo": ["demo/demo.xml"],
+    "application": True,
+    "installable": True,
+}

@@ -1,0 +1,11 @@
+[options]
+addons_path = /mnt/extra-addons
+data_dir = /var/lib/odoo
+admin_passwd = @MASTER_PASSWORD@
+dbfilter = ^labstock$
+list_db = False
+http_interface = 0.0.0.0
+workers = 0
+max_cron_threads = 1
+db_maxconn = 16
+log_level = info

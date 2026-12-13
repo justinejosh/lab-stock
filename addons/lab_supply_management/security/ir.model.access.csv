@@ -1,0 +1,10 @@
+id,name,model_id:id,group_id:id,perm_read,perm_write,perm_create,perm_unlink
+access_department_staff,Department lookup for staff,model_lab_department,group_staff,1,0,0,0
+access_department_buyer,Department lookup for buyers,model_lab_department,group_procurement,1,0,0,0
+access_department_admin,Configure departments,model_lab_department,base.group_system,1,1,1,1
+access_request_staff,Staff and manager requests,model_lab_supply_request,group_staff,1,1,1,1
+access_request_buyer,Link approved requests,model_lab_supply_request,group_procurement,1,1,0,0
+access_line_staff,Staff and manager lines,model_lab_supply_request_line,group_staff,1,1,1,1
+access_line_buyer,Read approved lines,model_lab_supply_request_line,group_procurement,1,0,0,0
+access_reject,Reject with reason,model_lab_reject_wizard,group_manager,1,1,1,1
+access_rfq,Choose vendor,model_lab_rfq_wizard,group_procurement,1,1,1,1

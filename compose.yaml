@@ -1,0 +1,52 @@
+name: labstock
+
+services:
+  db:
+    image: postgres:16-alpine@sha256:721873c34ceb9f8d8fc265984940dc982404c105f19ad51be9fdc5970a6080ea
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/Initialize.ps1}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Run scripts/Initialize.ps1}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./config/init-db.sh:/docker-entrypoint-initdb.d/10-labstock.sh:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U labstock -d labstock"]
+      interval: 3s
+      timeout: 4s
+      retries: 30
+    shm_size: 128mb
+
+  odoo:
+    image: odoo:19.0@sha256:bbd1adfd309c51fe0f37bb5393cd7af7daf4b0618abffefea7809659a33d73a0
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      HOST: db
+      USER: labstock
+      PASSWORD: ${APP_DB_PASSWORD:?Run scripts/Initialize.ps1}
+      PYTHONDONTWRITEBYTECODE: "1"
+    volumes:
+      - odoo-data:/var/lib/odoo
+      - ./addons:/mnt/extra-addons:ro
+      - ./config/odoo.conf:/etc/odoo/odoo.conf:ro
+      - ./scripts:/mnt/labstock:ro
+    ports:
+      - "127.0.0.1:${LABSTOCK_PORT:-8169}:8069"
+    command: ["odoo", "-d", "labstock"]
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8069/web/health',timeout=5)"]
+      interval: 10s
+      timeout: 6s
+      retries: 12
+      start_period: 30s
+
+volumes:
+  postgres-data:
+  odoo-data:
+
+networks:
+  default:
+    ipam:
+      config:
+        - subnet: ${LABSTOCK_SUBNET:-10.216.73.0/24}

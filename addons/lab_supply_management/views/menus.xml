@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="menu_root" name="LabStock" sequence="20"
+              web_icon="fa-flask,#FFFFFF,#176B70"
+              groups="group_staff,group_procurement,base.group_system"/>
+    <menuitem id="menu_requests" name="Supply Requests" parent="menu_root" action="action_requests" sequence="10"/>
+    <menuitem id="menu_departments" name="Departments" parent="menu_root"
+              action="action_departments" groups="base.group_system" sequence="20"/>
+</odoo>

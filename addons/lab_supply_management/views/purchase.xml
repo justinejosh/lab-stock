@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_purchase_order_lab_request" model="ir.ui.view">
+        <field name="name">purchase.order.form.lab.request</field>
+        <field name="model">purchase.order</field>
+        <field name="inherit_id" ref="purchase.purchase_order_form"/>
+        <field name="arch" type="xml">
+            <field name="partner_ref" position="after">
+                <field name="lab_request_ids" widget="many2many_tags" string="Supply Request"
+                       groups="lab_supply_management.group_procurement" invisible="not lab_request_ids"
+                       options="{'no_create': True, 'open_on_click': True}"/>
+            </field>
+        </field>
+    </record>
+</odoo>
